@@ -2,101 +2,47 @@ name: Auto Update Taiwan Tech Enforcement Data
 
 on:
   schedule:
-    # 每週一台灣時間 03:00 (UTC 19:00 週日) 自動執行
     - cron: '0 19 * * 0'
-  workflow_dispatch: # 允許在 GitHub Actions 頁面手動點擊按鈕立即執行
+  workflow_dispatch:
 
 permissions:
-  contents: write # 賦予自動 Commit 並推送更新檔案的權限
+  contents: write
 
 jobs:
   fetch-and-convert:
     runs-on: ubuntu-latest
 
     steps:
-      - name: 1. 檢出儲存庫程式碼
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: 2. 設定 Python 3.11 環境
+      - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: 3. 安裝網路請求套件
-        run: |
-          pip install requests urllib3
+      - name: Install dependencies
+        run: pip install requests urllib3
 
-      - name: 4. 自動向政府資料開放平臺抓取最新 CSV
-        run: |
-          python -c "
-          import os, requests, urllib3
-          urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+      - name: Fetch open data CSVs
+        run: python fetch_gov_data.py
 
-          # 透過 data.gov.tw 官方公開 API 取得資料集真實下載網址並抓取 CSV
-          datasets = {
-              'npa_speed_cameras.csv': '7320',     # 內政部警政署：測速執法設置點 (全台)
-              'tpe_tech_enforce.csv': '160368',    # 臺北市政府警察局：科技執法設備設置地點
-              'ntpc_tech_enforce.csv': '158971',   # 新北市政府警察局：科技執法設備設置地點
-              'tycg_tech_enforce.csv': '161542',   # 桃園市政府警察局：科技執法設備設置地點
-              'kcg_tech_enforce.csv': '162415'     # 高雄市政府警察局：科技執法設備設置地點
-          }
-
-          headers = {
-              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-          }
-
-          os.makedirs('raw_csv', exist_ok=True)
-          downloaded = 0
-
-          for filename, nid in datasets.items():
-              try:
-                  meta_url = f'https://data.gov.tw{nid}'
-                  resp = requests.get(meta_url, headers=headers, timeout=20, verify=False)
-                  data = resp.json()
-                  resources = data.get('result', {}).get('distribution', [])
-                  
-                  csv_url = None
-                  for res in resources:
-                      fmt = str(res.get('resourceFormat', '')).upper()
-                      url = res.get('resourceDownloadUrl', '')
-                      if 'CSV' in fmt and url:
-                          csv_url = url
-                          break
-                  
-                  if csv_url:
-                      print(f'正在下載 {filename} -> {csv_url}')
-                      csv_resp = requests.get(csv_url, headers=headers, timeout=30, verify=False)
-                      if csv_resp.status_code == 200 and len(csv_resp.content) > 200:
-                          with open(filename, 'wb') as f:
-                              f.write(csv_resp.content)
-                          downloaded += 1
-                          print(f'[成功] {filename} ({len(csv_resp.content)} bytes)')
-              except Exception as e:
-                  print(f'[略過] {filename} 抓取失敗: {e}')
-
-          print(f'共成功下載 {downloaded} 份政府開放資料 CSV')
-          "
-
-      - name: 5. 執行 convert_gov_csv_to_json.py 轉換並去重
+      - name: Convert CSV to JSON
         run: |
           if ls *.csv 1> /dev/null 2>&1; then
             python convert_gov_csv_to_json.py
             rm -f *.csv
-          else
-            echo "本次無成功下載的 CSV，保留現有 tech_enforcement_tw.json"
           fi
 
-      - name: 6. 自動提交並推送最新 tech_enforcement_tw.json
+      - name: Ensure fallback JSON exists
+        run: python ensure_seed_json.py
+
+      - name: Commit and push JSON
         run: |
-          if [ -f "tech_enforcement_tw.json" ]; then
-            git config --local user.email "github-actions[bot]@https://github.com"
-            git config --local user.name "github-actions[bot]"
-            git add tech_enforcement_tw.json
-            if ! git diff --staged --quiet; then
-              git commit -m "chore: 自動更新全台測速與科技執法點位資料 ($(date +'%Y-%m-%d'))"
-              git push
-              echo "已成功推送最新 JSON 至儲存庫！"
-            else
-              echo "點位資料無變動，無需提交。"
-            fi
+          git config --local user.email "github-actions[bot]@https://github.com"
+          git config --local user.name "github-actions[bot]"
+          git add tech_enforcement_tw.json
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: update tech_enforcement_tw.json ($(date +'%Y-%m-%d'))"
+            git push
           fi
