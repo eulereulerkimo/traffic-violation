@@ -1,0 +1,82 @@
+[
+  {
+    "id": "tw_0001",
+    "city": "新北市",
+    "locationName": "新北市土城區金城路二段與明德路口",
+    "latitude": 24.985412,
+    "longitude": 121.456123,
+    "enforcementType": "AI 科技執法",
+    "violationItems": "闖紅燈、不禮讓行人、跨越雙白線",
+    "speedLimit": 50
+  },
+  {
+    "id": "tw_0002",
+    "city": "新北市",
+    "locationName": "新北市板橋區文化路一段與漢生東路口",
+    "latitude": 25.013567,
+    "longitude": 121.464891,
+    "enforcementType": "AI 科技執法",
+    "violationItems": "闖紅燈、未依標線行駛",
+    "speedLimit": 50
+  },
+  {
+    "id": "tw_0003",
+    "city": "臺北市",
+    "locationName": "臺北市中正區忠孝西路一段與中山南路口",
+    "latitude": 25.046254,
+    "longitude": 121.517532,
+    "enforcementType": "AI 科技執法",
+    "violationItems": "闖紅燈、不禮讓行人、違規轉彎",
+    "speedLimit": 50
+  },
+  {
+    "id": "tw_0004",
+    "city": "臺北市",
+    "locationName": "臺北市信義區基隆路一段與忠孝東路口",
+    "latitude": 25.041189,
+    "longitude": 121.564912,
+    "enforcementType": "AI 科技執法",
+    "violationItems": "闖紅燈、未保持路口淨空",
+    "speedLimit": 50
+  },
+  {
+    "id": "tw_0005",
+    "city": "桃園市",
+    "locationName": "桃園市桃園區中正路與復興路口",
+    "latitude": 24.991234,
+    "longitude": 121.312456,
+    "enforcementType": "AI 科技執法",
+    "violationItems": "闖紅燈、不禮讓行人",
+    "speedLimit": 50
+  },
+  {
+    "id": "tw_0006",
+    "city": "臺中市",
+    "locationName": "臺中市西屯區臺灣大道三段與惠中路口",
+    "latitude": 24.163456,
+    "longitude": 120.641234,
+    "enforcementType": "AI 科技執法",
+    "violationItems": "闖紅燈、跨越雙白線",
+    "speedLimit": 60
+  },
+  {
+    "id": "tw_0007",
+    "city": "臺南市",
+    "locationName": "臺南市東區中華東路一段與小東路口",
+    "latitude": 22.998765,
+    "longitude": 120.234567,
+    "enforcementType": "AI 科技執法",
+    "violationItems": "闖紅燈、未依規定轉彎",
+    "speedLimit": 50
+  },
+  {
+    "id": "tw_0008",
+    "city": "高雄市",
+    "locationName": "高雄市左營區博愛二路與裕誠路口",
+    "latitude": 22.666543,
+    "longitude": 120.303456,
+    "enforcementType": "AI 科技執法",
+    "violationItems": "闖紅燈、不禮讓行人",
+    "speedLimit": 50
+  }
+]
